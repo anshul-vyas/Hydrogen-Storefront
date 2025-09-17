@@ -99,6 +99,52 @@ export function ProductForm({productOptions, selectedVariant}) {
         disabled={!selectedVariant || !selectedVariant.availableForSale}
         onClick={() => {
           open('cart');
+
+// 🔔 Fire our custom event (Option B pattern).
+    // This runs right after the click (optimistic add). If you later swap to a true
+    // "after-success" path, just move this dispatch to that success callback.
+    try {
+      const price = Number(selectedVariant?.price?.amount || 0);
+      const currency = selectedVariant?.price?.currencyCode || 'USD';
+
+      window.dispatchEvent(
+        new CustomEvent('hydrogen:add_to_cart', {
+          detail: {
+            product: {
+              title: selectedVariant?.product?.title || '',
+              vendor: selectedVariant?.product?.vendor || '',
+              id: selectedVariant?.product?.id || '',
+            },
+            variant: {
+              id: selectedVariant?.id || '',
+              title: selectedVariant?.title || '',
+              sku: selectedVariant?.sku || '',
+              price: selectedVariant?.price, // {amount,currencyCode}
+            },
+            quantity: 1, // or your selected quantity
+            listMeta: {
+              // These are optional GA4 fields you asked for—fill/change as needed:
+              affiliation: 'Google Merchandise Store',
+              coupon: 'SUMMER_FUN',
+              discount: 2.22,
+              index: 0,
+              item_category: 'Apparel',
+              item_category2: 'Adult',
+              item_category3: 'Shirts',
+              item_category4: 'Crew',
+              item_category5: 'Short sleeve',
+              item_list_id: 'related_products',
+              item_list_name: 'Related Products',
+            },
+          },
+        }),
+      );
+    } catch (e) {
+      // no-op, don't block add-to-cart UX if analytics fails
+      console.warn('add_to_cart event dispatch failed', e);
+    }
+
+
         }}
         lines={
           selectedVariant

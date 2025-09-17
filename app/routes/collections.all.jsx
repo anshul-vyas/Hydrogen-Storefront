@@ -2,7 +2,9 @@ import {useLoaderData} from 'react-router';
 import {getPaginationVariables} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {ProductItem} from '~/components/ProductItem';
+import {useEffect} from 'react';
 
+import ViewItemListPush from '~/components/analytics/ViewItemListPush';
 /**
  * @type {MetaFunction<typeof loader>}
  */
@@ -56,6 +58,51 @@ function loadDeferredData({context}) {
 export default function Collection() {
   /** @type {LoaderReturnData} */
   const {products} = useLoaderData();
+
+  // after const {products} = useLoaderData();
+const productNodes = products?.nodes ?? [];
+const listId = 'all_products';
+const listName = 'All Products';
+const currency = productNodes[0]?.priceRange?.minVariantPrice?.currencyCode || 'USD';
+
+const gaItems = productNodes.map((p, index) => ({
+  item_id: p.id,
+  item_name: p.title,
+  price: Number(p?.priceRange?.minVariantPrice?.amount || 0),
+  index,
+  quantity: 1,
+}));
+
+useEffect(() => {
+  if (typeof window === 'undefined') return;
+
+  window.dataLayer = window.dataLayer || [];
+
+  // (Optional) log pushes while testing
+  if (!window.dataLayer.__origPush) {
+    window.dataLayer.__origPush = window.dataLayer.push.bind(window.dataLayer);
+    window.dataLayer.push = (...args) => {
+      console.log('[dataLayer.push]', ...args);
+      return window.dataLayer.__origPush(...args);
+    };
+  }
+
+  if (gaItems.length > 0) {
+    window.dataLayer.push({ecommerce: null});
+    window.dataLayer.push({
+      event: 'view_item_list',
+      ecommerce: {
+        item_list_id: listId,
+        item_list_name: listName,
+        items: gaItems,
+      },
+    });
+  } else {
+    console.warn('view_item_list: no products to push');
+  }
+}, [productNodes.length]);
+
+
 
   return (
     <div className="collection">

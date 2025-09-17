@@ -16,6 +16,8 @@ import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
 
+import AddToCartListener from '~/components/analytics/AddToCartListener';
+
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
  * @type {ShouldRevalidateFunction}
@@ -156,10 +158,13 @@ export function Layout({children}) {
         <link rel="stylesheet" href={tailwindCss}></link>
         <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
+        <script dangerouslySetInnerHTML={{__html: `window.dataLayer = window.dataLayer || [];`}} />
+
         <Meta />
         <Links />
       </head>
       <body>
+        <AddToCartListener />
         {data ? (
           <Analytics.Provider
             cart={data.cart}

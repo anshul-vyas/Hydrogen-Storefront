@@ -5,6 +5,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
 
+import ViewItemListPush from '~/components/analytics/ViewItemListPush';
 /**
  * @type {MetaFunction<typeof loader>}
  */
@@ -76,8 +77,23 @@ export default function Collection() {
   /** @type {LoaderReturnData} */
   const {collection} = useLoaderData();
 
+  // Use nodes array from the connection
+  const productNodes = collection.products?.nodes ?? [];
+
+  // Set GA4 metadata
+  const listId = `collection_${collection.handle}`;
+  const listName = collection.title || 'Collection';
+  const currency =
+    productNodes[0]?.priceRange?.minVariantPrice?.currencyCode || 'USD';
+
   return (
     <div className="collection">
+      <ViewItemListPush
+        listId={listId}
+        listName={listName}
+        products={productNodes}   // ✅ pass productNodes, not products
+        currency={currency}
+      />
       <h1>{collection.title}</h1>
       <p className="collection-description">{collection.description}</p>
       <PaginatedResourceSection

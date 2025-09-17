@@ -1,4 +1,6 @@
 import {useLoaderData} from 'react-router';
+import {ViewItemPushExact} from '~/components/analytics/ViewItemPushExact';
+
 import {
   getSelectedProductOptions,
   Analytics,
@@ -143,7 +145,34 @@ export default function Product() {
           ],
         }}
       />
+      {/* GA4 view_item push */}
+      <ViewItemPushExact
+        currency={selectedVariant?.price?.currencyCode ?? 'USD'}
+        value={Number(selectedVariant?.price?.amount ?? 0)} // GA4 value for a single item
+        item={{
+          item_id: selectedVariant?.sku || product.id,      // prefer SKU, fallback to product id
+          item_name: product.title,
+          affiliation: 'Online Store',
+          coupon: undefined,                                 // fill if applicable
+          discount: 0,                                       // fill if applicable
+          index: 0,
+          item_brand: product.vendor || 'Unknown',
+          // Optional categories if you fetch them in your query:
+          // item_category: product.productType,
+          item_category2: undefined,
+          item_category3: undefined,
+          item_category4: undefined,
+          item_category5: undefined,
+          item_list_id: 'pdp',
+          item_list_name: 'Product Detail',
+          item_variant: selectedVariant?.title || '',
+          price: Number(selectedVariant?.price?.amount ?? 0),
+          quantity: 1,
+        }}
+      />
     </div>
+    
+    
   );
 }
 
