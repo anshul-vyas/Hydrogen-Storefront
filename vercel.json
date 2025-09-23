@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "api/index.js": {
+      "runtime": "edge"
+    }
+  },
+  "routes": [
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/.*", "dest": "/api" }
+  ]
+}
