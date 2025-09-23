@@ -65,3 +65,14 @@
     "defaults"
   ]
 }
+
+{
+  "scripts": {
+    "build": "shopify hydrogen build --codegen && npm run postbuild",
+    "postbuild": "mkdir -p public/assets && cp -R dist/client/assets/* public/assets/ || true",
+    "dev": "shopify hydrogen dev --codegen",
+    "preview": "shopify hydrogen preview --build",
+    "lint": "eslint --no-error-on-unmatched-pattern .",
+    "codegen": "shopify hydrogen codegen"
+  }
+}
